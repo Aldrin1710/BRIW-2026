@@ -1,0 +1,17 @@
+Materia: Búsqueda y recuperación de información en la web
+
+Propósito: El propósito de la asignatura es proveer al estudiante de los métodos, técnicas y herramientas para la implementación de algoritmos de búsqueda y recuperación de información en la Web basándose en modelos y arquitecturas propios de la disciplina.
+
+Profesor: Dr. Víctor Hugo Menéndez Domínguez
+
+Integrantes del equipo: 
+Giuseph Alexis Chan Torres
+Aldrin Enrique Novelo Góngora	
+Eduardo Matos
+Erick Ricardo Vega Nolasco
+
+Enlaces a sus perfiles:
+Giuseph: https://github.com/Giuseph-CT
+Aldrin:https://github.com/Aldrin1710
+Eduardo:https://github.com/CarlosRomero123
+Erick: https://github.com/printerick3
