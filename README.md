@@ -13,13 +13,11 @@ Para facilitar la revisión y mantener el historial en un solo lugar, este repos
 
 ---
 
-## 👥 Integrantes del Equipo
-
-Estado actual del equipo: Sobreviviendo al inicio de semestre 🐤
+## 👥 Integrantes del Equipo 🐤
 
 | Foto | Nombre | GitHub |
 | :---: | :--- | :--- |
-| <img src="assets/fotos_integrantes/giusiph.jpg" width="100"> | Giuseph Alexis Chan Torres | [@Giuseph-CT](https://github.com/Giuseph-CT) |
 | <img src="assets/fotos_integrantes/aldrin.jpg" width="100"> | Aldrin Enrique Novelo Góngora | [@Aldrin1710](https://github.com/Aldrin1710) |
 | <img src="assets/fotos_integrantes/matos.jpeg" width="100"> | Eduardo José Matos Uc | [@EduardoMatos05](https://github.com/EduardoMatos05) |
 | <img src="assets/fotos_integrantes/erick.jpg" width="100"> | Erick Ricardo Vega Nolasco | [@printerick3](https://github.com/printerick3) |
+| <img src="assets/fotos_integrantes/giusiph.jpg" width="100"> | Giuseph Alexis Chan Torres | [@Giuseph-CT](https://github.com/Giuseph-CT) |
