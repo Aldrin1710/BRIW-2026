@@ -6,10 +6,10 @@
 
 ## 📦 Entregas del Proyecto
 
-Para facilitar la revisión y mantener el historial en un solo lugar, este repositorio está organizado por **carpetas** dentro de la rama principal (`main`):
+Repositorio para la recepción de cada una de las entregas del proyecto de la asignatura Búsqueda y Recuperación de Información en la Web.
 
-* 📁 **[Primera Entrega](./entrega-1/)** - *Código base de la primera fase del proyecto.*
-* 📁 **[Entrega Final](./entrega-final/)** - *Versión final y completa del proyecto.*
+* 📁 **[Primera Entrega](./entrega-1/)** 
+* 📁 **[Entrega Final](./entrega-final/)**
 
 ---
 
