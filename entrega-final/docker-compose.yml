@@ -1,0 +1,14 @@
+services:
+  solr:
+    image: solr:9.7
+    container_name: briw-solr
+    ports:
+      - "8983:8983"
+    volumes:
+      - ./solr/configsets/briw_es:/opt/solr/server/solr/configsets/briw_es:ro
+      - solr_data:/var/solr
+    command: ["solr-precreate", "briw", "/opt/solr/server/solr/configsets/briw_es"]
+    restart: unless-stopped
+
+volumes:
+  solr_data:
