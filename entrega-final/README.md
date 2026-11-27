@@ -54,47 +54,70 @@
    pip install -r requirements.txt
    ```
 
-3. **Ejecutar el crawler e indexar páginas (opcional si ya existen documentos indexados):**
-   ```bash
-   python crawler/crawler.py --seed "https://es.wikipedia.org/wiki/Inteligencia_artificial" --max-pages 35 --max-depth 2
-   ```
-
-4. **Iniciar la aplicación web:**
+3. **Iniciar la aplicación web:**
    ```bash
    uvicorn app.main:app --reload --port 8000
    ```
 
-5. **Accesos locales:**
+4. **Accesos locales:**
    - Buscador web: `http://localhost:8000`
    - Panel de administración de Solr: `http://localhost:8983/solr/#/briw`
+
+5. **Rastrear e indexar páginas:**
+   - Desde la interfaz web, abre **Herramientas → Rastreo web (HTML)**, ingresa la URL semilla, el máximo de páginas y la profundidad, y haz clic en **Rastrear**.
+   - *(Opcional por consola)*: `python crawler/crawler.py --seed "https://es.wikipedia.org/wiki/Inteligencia_artificial" --max-pages 35 --max-depth 2`
 
 ---
 
 ## 5. Evidencias
 
-- [Crawling e indexación](#evidencia-crawling)
-- [Preprocesamiento y sinonimia en español](#evidencia-preprocesamiento)
-- [Búsqueda booleana y relevancia ponderada](#evidencia-busqueda)
-- [Autocompletado y corrección ortográfica](#evidencia-sugerencias)
-- [Búsqueda facetada y snippets](#evidencia-facetas)
-- [Importación de documentos PDF y DOCX](#evidencia-documentos)
+- [Crawling e indexación](#evidencia-crawling-e-indexación)
+- [Preprocesamiento y sinonimia en español](#evidencia-preprocesamiento-y-sinonimia-en-español)
+- [Búsqueda booleana](#evidencia-búsqueda-booleana)
+- [Relevancia ponderada](#evidencia-relevancia-ponderada)
+- [Corrección ortográfica](#evidencia-corrección-ortográfica)
+- [Búsqueda facetada y snippets](#evidencia-búsqueda-facetada-y-snippets)
+- [Importación de documentos PDF y DOCX](#evidencia-importación-de-documentos-pdf-y-docx)
 
 ---
 
-### Evidencia: Crawling e indexación {#evidencia-crawling}
-<!-- Agregar capturas aquí -->
+### Evidencia: Crawling e indexación
+![Crawling HTML e indexación en Solr](./data/evidence_images/crawling.png)
 
-### Evidencia: Preprocesamiento y sinonimia en español {#evidencia-preprocesamiento}
-<!-- Agregar capturas aquí -->
+### Evidencia: Preprocesamiento y sinonimia en español
+Búsqueda de `algoritmo` mostrando coincidencias por normalización y expansión de sinónimos (`algoritmo`, `método`, `procedimientos`):
 
-### Evidencia: Búsqueda booleana y relevancia ponderada {#evidencia-busqueda}
-<!-- Agregar capturas aquí -->
+![Preprocesamiento y sinonimia en español](./data/evidence_images/normal.png)
 
-### Evidencia: Autocompletado y corrección ortográfica {#evidencia-sugerencias}
-<!-- Agregar capturas aquí -->
+### Evidencia: Búsqueda booleana
+![Búsqueda booleana 1](./data/evidence_images/boolean1.png)
 
-### Evidencia: Búsqueda facetada y snippets {#evidencia-facetas}
-<!-- Agregar capturas aquí -->
+![Búsqueda booleana 2](./data/evidence_images/boolean2.png)
 
-### Evidencia: Importación de documentos PDF y DOCX {#evidencia-documentos}
-<!-- Agregar capturas aquí -->
+### Evidencia: Relevancia ponderada
+Ajuste de pesos por campo (`qf`):
+
+![Control de pesos de relevancia](./data/evidence_images/pesos.png)
+
+Prioridad en título (`Título: 10.0`, `Resumen: 1.0`, `Contenido: 0.5`):
+
+![Relevancia ponderada con prioridad en título](./data/evidence_images/ponderada.png)
+
+Prioridad en contenido (`Título: 0.5`, `Resumen: 1.0`, `Contenido: 10.0`):
+
+![Relevancia ponderada con prioridad en contenido](./data/evidence_images/ponderada2.png)
+
+Ponderación por término en la consulta (`algoritmo^1 robot^5`):
+
+![Relevancia ponderada por término](./data/evidence_images/pesos2.png)
+
+### Evidencia: Corrección ortográfica
+![Sugerencias de corrección ortográfica](./data/evidence_images/quisiste-decir.png)
+
+### Evidencia: Búsqueda facetada y snippets
+![Búsqueda facetada por categorías](./data/evidence_images/categorias.png)
+
+![Resultados con snippets resaltados](./data/evidence_images/snippets.png)
+
+### Evidencia: Importación de documentos PDF y DOCX
+![Importación de documentos PDF y DOCX](./data/evidence_images/importar-docs.png)
