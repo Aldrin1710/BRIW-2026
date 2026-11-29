@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=2" />
+  <link rel="stylesheet" href="/static/styles.css?v=3" />
 </head>
 <body>
   <div class="page">
@@ -100,7 +100,17 @@
       </aside>
 
       <section class="results-area" aria-live="polite">
-        <div id="results-meta" class="results-meta"></div>
+        <div class="results-toolbar">
+          <div id="results-meta" class="results-meta"></div>
+          <label class="sort-control">
+            <span>Ordenar por</span>
+            <select id="sort-select" aria-label="Ordenar resultados">
+              <option value="relevancia">Relevancia</option>
+              <option value="recientes">Más recientes</option>
+              <option value="antiguos">Más antiguos</option>
+            </select>
+          </label>
+        </div>
         <div id="results-list" class="results-list"></div>
         <nav id="pagination" class="pagination hidden" aria-label="Paginación"></nav>
       </section>
@@ -159,6 +169,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=4"></script>
+  <script src="/static/app.js?v=5"></script>
 </body>
 </html>

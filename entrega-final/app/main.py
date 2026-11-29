@@ -91,6 +91,13 @@ def _extract_val(val: Any) -> Any:
     return val
 
 
+SORT_OPTIONS: dict[str, str] = {
+    "relevancia": "score desc",
+    "recientes": "fecha_indexado desc, score desc",
+    "antiguos": "fecha_indexado asc, score desc",
+}
+
+
 def _build_search_params(
     q: str,
     peso_titulo: float,
@@ -99,6 +106,7 @@ def _build_search_params(
     categoria: str | None,
     tipo_documento: str | None,
     dominio: str | None,
+    orden: str,
     rows: int,
     start: int,
     wt: str = "json",
@@ -111,6 +119,8 @@ def _build_search_params(
     cat = _extract_val(categoria)
     tdoc = _extract_val(tipo_documento)
     dom = _extract_val(dominio)
+    ord_key = str(_extract_val(orden) or "relevancia")
+    sort_expr = SORT_OPTIONS.get(ord_key, SORT_OPTIONS["relevancia"])
 
     consulta = q.strip() or "*:*"
     qf = f"titulo^{w_t} resumen^{w_r} contenido^{w_c}"
@@ -121,6 +131,7 @@ def _build_search_params(
         ("defType", "edismax"),
         ("qf", qf),
         ("pf", pf),
+        ("sort", sort_expr),
         ("lowercaseOperators", "false"),
         ("rows", r_rows),
         ("start", r_start),
@@ -178,12 +189,13 @@ def buscar(
     categoria: str | None = Query(default=None),
     tipo_documento: str | None = Query(default=None),
     dominio: str | None = Query(default=None),
+    orden: str = Query(default="relevancia"),
     rows: int = Query(default=10, ge=1, le=50),
     start: int = Query(default=0, ge=0),
 ) -> dict[str, Any]:
     params = _build_search_params(
         q, peso_titulo, peso_resumen, peso_contenido,
-        categoria, tipo_documento, dominio,
+        categoria, tipo_documento, dominio, orden,
         rows, start, wt="json",
     )
     data = _solr_get("/select", params).json()

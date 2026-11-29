@@ -6,6 +6,7 @@ const state = {
   peso_titulo: 4.0,
   peso_resumen: 2.0,
   peso_contenido: 1.0,
+  orden: "relevancia",
   rows: 10,
   page: 1,
 };
@@ -28,6 +29,7 @@ function buildParams() {
   params.set("peso_titulo", String(state.peso_titulo));
   params.set("peso_resumen", String(state.peso_resumen));
   params.set("peso_contenido", String(state.peso_contenido));
+  params.set("orden", state.orden);
   params.set("rows", String(state.rows));
   params.set("start", String((state.page - 1) * state.rows));
   if (state.categoria) params.set("categoria", state.categoria);
@@ -355,6 +357,11 @@ $("search-form").addEventListener("submit", (e) => {
   e.preventDefault();
   ocultarSugerencias();
   state.q = $("search-input").value.trim() || "*:*";
+  ejecutarBusqueda(true);
+});
+
+$("sort-select").addEventListener("change", (e) => {
+  state.orden = e.target.value;
   ejecutarBusqueda(true);
 });
 
