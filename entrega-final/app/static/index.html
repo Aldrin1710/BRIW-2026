@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=3" />
+  <link rel="stylesheet" href="/static/styles.css?v=5" />
 </head>
 <body>
   <div class="page">
@@ -69,6 +69,22 @@
           <div id="facets-container" class="facets-container">
             <p class="muted">Sin filtros disponibles.</p>
           </div>
+        </section>
+
+        <section class="sidebar-block year-block">
+          <h2 class="section-label">Año de publicación</h2>
+          <form id="year-range-form" class="year-range-form">
+            <div class="year-inputs">
+              <input id="anio-desde" type="number" min="1900" max="2100" placeholder="Desde" aria-label="Año desde" />
+              <input id="anio-hasta" type="number" min="1900" max="2100" placeholder="Hasta" aria-label="Año hasta" />
+            </div>
+            <p id="year-error" class="field-error hidden" role="alert"></p>
+            <button class="btn-secondary btn-compact" type="submit">Aplicar</button>
+          </form>
+          <details class="year-details">
+            <summary class="year-summary">Por año</summary>
+            <div id="year-facets-list" class="year-facets-list"></div>
+          </details>
         </section>
 
         <details class="sidebar-block weights-panel">
@@ -169,6 +185,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=5"></script>
+  <script src="/static/app.js?v=9"></script>
 </body>
 </html>

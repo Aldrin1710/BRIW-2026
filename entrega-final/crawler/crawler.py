@@ -108,6 +108,58 @@ def extraer_categorias_dinamicas(url: str, soup: BeautifulSoup, es_wiki: bool) -
     return principal, etiquetas
 
 
+def _parsear_anio(valor: str) -> int | None:
+    match = re.search(r"\b(19\d{2}|20\d{2})\b", valor)
+    if not match:
+        return None
+    anio = int(match.group(1))
+    anio_actual = datetime.now(timezone.utc).year
+    return anio if 1900 <= anio <= anio_actual + 1 else None
+
+
+def extraer_anio_publicacion(soup: BeautifulSoup, es_wiki: bool, anio_fallback: int) -> int:
+    # 1. Metadatos HTML estándar
+    for selector in (
+        'meta[property="article:published_time"]',
+        'meta[name="pubdate"]',
+        'meta[name="publish-date"]',
+        'meta[name="date"]',
+        'meta[name="DC.date.issued"]',
+        'meta[property="og:updated_time"]',
+    ):
+        tag = soup.select_one(selector)
+        if tag and tag.get("content"):
+            anio = _parsear_anio(tag["content"])
+            if anio:
+                return anio
+
+    # 2. JSON-LD (datePublished / dateModified)
+    for script in soup.select('script[type="application/ld+json"]'):
+        contenido = script.string or ""
+        for clave in ("datePublished", "dateCreated", "dateModified"):
+            m = re.search(rf'"{clave}"\s*:\s*"([^"]+)"', contenido)
+            if m:
+                anio = _parsear_anio(m.group(1))
+                if anio:
+                    return anio
+
+    # 3. Etiqueta <time datetime="...">
+    for time_tag in soup.select("time[datetime]"):
+        anio = _parsear_anio(time_tag.get("datetime", ""))
+        if anio:
+            return anio
+
+    # 4. Última edición en Wikipedia
+    if es_wiki:
+        lastmod = soup.select_one("#footer-info-lastmod")
+        if lastmod:
+            anio = _parsear_anio(lastmod.get_text(" ", strip=True))
+            if anio:
+                return anio
+
+    return anio_fallback
+
+
 def normalizar_url(url: str) -> str:
     parsed = urlparse(url)
     clean = f"{parsed.scheme}://{parsed.netloc}{parsed.path}"
@@ -203,6 +255,9 @@ def extraer_documento(url: str, html: str, profundidad: int) -> tuple[dict[str, 
         resumen = parrafos[0][:400]
         contenido = "\n".join(parrafos)[:15000]
 
+    ahora = datetime.now(timezone.utc)
+    anio_publicacion = extraer_anio_publicacion(soup, es_wiki, ahora.year)
+
     doc_id = hashlib.md5(url.encode("utf-8")).hexdigest()
     doc = {
         "id": doc_id,
@@ -215,8 +270,9 @@ def extraer_documento(url: str, html: str, profundidad: int) -> tuple[dict[str, 
         "categorias": categorias_extraidas,
         "tipo_documento": "HTML",
         "idioma": "es",
+        "anio": anio_publicacion,
         "profundidad": profundidad,
-        "fecha_indexado": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "fecha_indexado": ahora.strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
     return doc, enlaces
 

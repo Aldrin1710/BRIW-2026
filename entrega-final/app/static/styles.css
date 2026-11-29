@@ -385,6 +385,78 @@ a {
   flex-shrink: 0;
 }
 
+/* Filtro de año por rango */
+.year-block {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-2);
+}
+
+.year-range-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.year-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1);
+}
+
+.year-inputs input {
+  width: 100%;
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.btn-compact {
+  padding: 6px 10px;
+  font-size: var(--text-xs);
+}
+
+.field-error {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--accent);
+}
+
+.year-details {
+  margin-top: var(--space-1);
+}
+
+.year-summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--text-xs);
+  color: var(--muted);
+  padding: 4px 0;
+}
+
+.year-summary::-webkit-details-marker {
+  display: none;
+}
+
+.year-summary::after {
+  content: "+";
+  font-family: var(--font-mono);
+}
+
+.year-details[open] .year-summary::after {
+  content: "−";
+}
+
+.year-facets-list {
+  margin-top: 4px;
+}
+
 /* Panel colapsable de pesos */
 .weights-panel {
   border-top: 1px solid var(--border);

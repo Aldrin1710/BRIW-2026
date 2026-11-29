@@ -21,7 +21,15 @@ from crawler import SOLR_URL_DEFAULT, indexar_en_solr
 UPLOADS_DIR = Path(__file__).resolve().parent.parent / "data" / "uploads"
 
 
-def _construir_doc(nombre_archivo: str, titulo: str, texto: str, tipo: str, contenido_bytes: bytes | None = None) -> dict[str, Any]:
+def _construir_doc(
+    nombre_archivo: str,
+    titulo: str,
+    texto: str,
+    tipo: str,
+    contenido_bytes: bytes | None = None,
+    anio: int | None = None,
+) -> dict[str, Any]:
+    ahora = datetime.now(timezone.utc)
     resumen = texto[:400] if texto else titulo
     categoria = f"Documento {tipo}"
     nombre_limpio = Path(nombre_archivo).name
@@ -43,8 +51,9 @@ def _construir_doc(nombre_archivo: str, titulo: str, texto: str, tipo: str, cont
         "categorias": [categoria, f"Documento {tipo}"],
         "tipo_documento": tipo,
         "idioma": "es",
+        "anio": anio or ahora.year,
         "profundidad": 0,
-        "fecha_indexado": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "fecha_indexado": ahora.strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
 
 
@@ -53,7 +62,12 @@ def extraer_pdf(contenido_bytes: bytes, nombre_archivo: str) -> dict[str, Any]:
     paginas = [p.extract_text() or "" for p in lector.pages]
     texto = re.sub(r"\s+", " ", " ".join(paginas)).strip()
     titulo = Path(nombre_archivo).stem.replace("_", " ").replace("-", " ").strip()
-    return _construir_doc(nombre_archivo, titulo, texto, "PDF", contenido_bytes)
+    anio = None
+    if lector.metadata:
+        fecha = lector.metadata.creation_date or lector.metadata.modification_date
+        if fecha:
+            anio = fecha.year
+    return _construir_doc(nombre_archivo, titulo, texto, "PDF", contenido_bytes, anio=anio)
 
 
 def extraer_docx(contenido_bytes: bytes, nombre_archivo: str) -> dict[str, Any]:
@@ -61,7 +75,9 @@ def extraer_docx(contenido_bytes: bytes, nombre_archivo: str) -> dict[str, Any]:
     parrafos = [p.text.strip() for p in documento.paragraphs if p.text.strip()]
     texto = "\n".join(parrafos)
     titulo = parrafos[0][:120] if parrafos else Path(nombre_archivo).stem
-    return _construir_doc(nombre_archivo, titulo, texto, "DOCX", contenido_bytes)
+    fecha = documento.core_properties.created or documento.core_properties.modified
+    anio = fecha.year if fecha else None
+    return _construir_doc(nombre_archivo, titulo, texto, "DOCX", contenido_bytes, anio=anio)
 
 
 def extraer_archivo(nombre_archivo: str, contenido_bytes: bytes) -> dict[str, Any]:

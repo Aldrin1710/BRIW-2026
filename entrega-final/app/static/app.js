@@ -3,6 +3,9 @@ const state = {
   categoria: null,
   tipo_documento: null,
   dominio: null,
+  anio: null,
+  anio_desde: null,
+  anio_hasta: null,
   peso_titulo: 4.0,
   peso_resumen: 2.0,
   peso_contenido: 1.0,
@@ -35,6 +38,9 @@ function buildParams() {
   if (state.categoria) params.set("categoria", state.categoria);
   if (state.tipo_documento) params.set("tipo_documento", state.tipo_documento);
   if (state.dominio) params.set("dominio", state.dominio);
+  if (state.anio) params.set("anio", state.anio);
+  if (state.anio_desde) params.set("anio_desde", state.anio_desde);
+  if (state.anio_hasta) params.set("anio_hasta", state.anio_hasta);
   return params;
 }
 
@@ -74,8 +80,14 @@ async function ejecutarBusqueda(resetPage = false) {
 
 function renderActiveFilters() {
   const container = $("active-filters");
+  const rangoAnio =
+    state.anio_desde || state.anio_hasta
+      ? `${state.anio_desde || "…"}–${state.anio_hasta || "…"}`
+      : null;
   const active = [
     ["categoria", "Categoría", state.categoria],
+    ["anio", "Año", state.anio],
+    ["rango_anio", "Año", rangoAnio],
     ["tipo_documento", "Formato", state.tipo_documento],
     ["dominio", "Fuente", state.dominio],
   ].filter(([, , val]) => Boolean(val));
@@ -96,7 +108,14 @@ function renderActiveFilters() {
 
   container.querySelectorAll("button[data-clear]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      state[btn.dataset.clear] = null;
+      if (btn.dataset.clear === "rango_anio") {
+        state.anio_desde = null;
+        state.anio_hasta = null;
+        $("anio-desde").value = "";
+        $("anio-hasta").value = "";
+      } else {
+        state[btn.dataset.clear] = null;
+      }
       ejecutarBusqueda(true);
     });
   });
@@ -161,6 +180,31 @@ function renderFacets(facetas) {
       ejecutarBusqueda(true);
     });
   });
+
+  const yearList = $("year-facets-list");
+  const anios = facetas.anio || [];
+  yearList.innerHTML = anios.length
+    ? anios
+        .map(
+          (it) => `
+        <button type="button" class="facet-item" data-year="${escapeHtml(it.valor)}">
+          <span class="facet-name mono">${escapeHtml(it.valor)}</span>
+          <span class="facet-count">${it.conteo}</span>
+        </button>`
+        )
+        .join("")
+    : '<p class="muted">Sin años disponibles.</p>';
+
+  yearList.querySelectorAll("button[data-year]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.anio = btn.dataset.year;
+      state.anio_desde = null;
+      state.anio_hasta = null;
+      $("anio-desde").value = "";
+      $("anio-hasta").value = "";
+      ejecutarBusqueda(true);
+    });
+  });
 }
 
 function renderResults(data) {
@@ -186,7 +230,8 @@ function renderResults(data) {
         ? `<a href="${escapeHtml(urlStr)}" target="_blank" rel="noopener">${escapeHtml(doc.titulo)}</a>`
         : escapeHtml(doc.titulo);
 
-      const metaParts = [doc.categoria || "General", doc.tipo_documento || "HTML"]
+      const metaParts = [doc.categoria || "General", doc.tipo_documento || "HTML", doc.anio]
+        .filter(Boolean)
         .map(escapeHtml)
         .join(" · ");
 
@@ -349,7 +394,32 @@ $("brand-reset").addEventListener("click", (e) => {
   state.categoria = null;
   state.tipo_documento = null;
   state.dominio = null;
+  state.anio = null;
+  state.anio_desde = null;
+  state.anio_hasta = null;
+  $("anio-desde").value = "";
+  $("anio-hasta").value = "";
   $("search-input").value = "";
+  ejecutarBusqueda(true);
+});
+
+$("year-range-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const errEl = $("year-error");
+  const desde = $("anio-desde").value.trim();
+  const hasta = $("anio-hasta").value.trim();
+
+  if (desde && hasta && parseInt(desde, 10) > parseInt(hasta, 10)) {
+    errEl.textContent = "El año inicial debe ser menor o igual al final.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+
+  errEl.textContent = "";
+  errEl.classList.add("hidden");
+  state.anio = null;
+  state.anio_desde = desde || null;
+  state.anio_hasta = hasta || null;
   ejecutarBusqueda(true);
 });
 

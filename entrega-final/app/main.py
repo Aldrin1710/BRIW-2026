@@ -93,8 +93,8 @@ def _extract_val(val: Any) -> Any:
 
 SORT_OPTIONS: dict[str, str] = {
     "relevancia": "score desc",
-    "recientes": "fecha_indexado desc, score desc",
-    "antiguos": "fecha_indexado asc, score desc",
+    "recientes": "anio desc, fecha_indexado desc, score desc",
+    "antiguos": "anio asc, fecha_indexado asc, score desc",
 }
 
 
@@ -106,6 +106,9 @@ def _build_search_params(
     categoria: str | None,
     tipo_documento: str | None,
     dominio: str | None,
+    anio: int | None,
+    anio_desde: int | None,
+    anio_hasta: int | None,
     orden: str,
     rows: int,
     start: int,
@@ -119,6 +122,9 @@ def _build_search_params(
     cat = _extract_val(categoria)
     tdoc = _extract_val(tipo_documento)
     dom = _extract_val(dominio)
+    yr = _extract_val(anio)
+    yr_from = _extract_val(anio_desde)
+    yr_to = _extract_val(anio_hasta)
     ord_key = str(_extract_val(orden) or "relevancia")
     sort_expr = SORT_OPTIONS.get(ord_key, SORT_OPTIONS["relevancia"])
 
@@ -135,7 +141,7 @@ def _build_search_params(
         ("lowercaseOperators", "false"),
         ("rows", r_rows),
         ("start", r_start),
-        ("fl", "id,titulo,url,resumen,categoria,tipo_documento,dominio,profundidad,fecha_indexado,score"),
+        ("fl", "id,titulo,url,resumen,categoria,tipo_documento,dominio,anio,profundidad,fecha_indexado,score"),
         ("hl", "true"),
         ("hl.method", "unified"),
         ("hl.fl", "contenido,resumen"),
@@ -149,6 +155,7 @@ def _build_search_params(
         ("facet.field", "categoria"),
         ("facet.field", "tipo_documento"),
         ("facet.field", "dominio"),
+        ("facet.field", "anio"),
         ("spellcheck", "true"),
         ("spellcheck.collate", "true"),
         ("spellcheck.maxCollations", 3),
@@ -161,6 +168,14 @@ def _build_search_params(
         params.append(("fq", f'tipo_documento:"{tdoc}"'))
     if dom:
         params.append(("fq", f'dominio:"{dom}"'))
+    if yr is not None:
+        params.append(("fq", f"anio:{yr}"))
+    elif yr_from is not None or yr_to is not None:
+        if yr_from is not None and yr_to is not None and yr_from > yr_to:
+            raise HTTPException(status_code=400, detail="El año inicial debe ser menor o igual al año final.")
+        desde = str(yr_from) if yr_from is not None else "*"
+        hasta = str(yr_to) if yr_to is not None else "*"
+        params.append(("fq", f"anio:[{desde} TO {hasta}]"))
 
     return params
 
@@ -189,13 +204,16 @@ def buscar(
     categoria: str | None = Query(default=None),
     tipo_documento: str | None = Query(default=None),
     dominio: str | None = Query(default=None),
+    anio: int | None = Query(default=None),
+    anio_desde: int | None = Query(default=None),
+    anio_hasta: int | None = Query(default=None),
     orden: str = Query(default="relevancia"),
     rows: int = Query(default=10, ge=1, le=50),
     start: int = Query(default=0, ge=0),
 ) -> dict[str, Any]:
     params = _build_search_params(
         q, peso_titulo, peso_resumen, peso_contenido,
-        categoria, tipo_documento, dominio, orden,
+        categoria, tipo_documento, dominio, anio, anio_desde, anio_hasta, orden,
         rows, start, wt="json",
     )
     data = _solr_get("/select", params).json()
@@ -214,10 +232,16 @@ def buscar(
         })
 
     facet_fields = data.get("facet_counts", {}).get("facet_fields", {})
+    anios = sorted(
+        _parse_facet_list(facet_fields.get("anio", [])),
+        key=lambda item: int(item["valor"]),
+        reverse=True,
+    )
     facetas = {
         "categoria": _parse_facet_list(facet_fields.get("categoria", [])),
         "tipo_documento": _parse_facet_list(facet_fields.get("tipo_documento", [])),
         "dominio": _parse_facet_list(facet_fields.get("dominio", [])),
+        "anio": anios,
     }
 
     correcciones = _extract_spellcheck(data.get("spellcheck", {}))

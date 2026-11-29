@@ -27,14 +27,14 @@
 
 ## 3. Funcionalidades
 
-- **Rastreo web (Crawling HTML):** recolección automática de páginas en español desde una URL semilla con control de profundidad, limpieza de etiquetas HTML y extracción dinámica de categorías.
+- **Rastreo web (Crawling HTML):** recolección automática de páginas en español desde una URL semilla con control de profundidad, limpieza de etiquetas HTML y extracción dinámica de categorías y año de publicación.
 - **Preprocesamiento en español:** tokenización, conversión a minúsculas, normalización de acentos (`ASCIIFoldingFilter`), eliminación de *stopwords* y *stemming* (`SpanishLightStemFilter`).
 - **Expansión por sinonimia:** diccionario de sinónimos en español integrado mediante `SynonymGraphFilter`.
 - **Búsqueda booleana y por frases:** soporte para operadores `AND`, `OR`, `NOT`, agrupación con paréntesis y frases exactas con `eDisMax`.
-- **Relevancia ponderada:** ajuste dinámico de pesos por campo (`titulo`, `resumen`, `contenido`) mediante el parámetro `qf`.
+- **Relevancia ponderada y ordenamiento:** ajuste dinámico de pesos por campo (`titulo`, `resumen`, `contenido`) mediante `qf`, operador `^` por término y ordenamiento por relevancia o año de publicación (*Más recientes* / *Más antiguos*).
 - **Autocompletado:** sugerencias en tiempo real con `SuggestComponent` y prefijos del índice, navegables con teclado.
 - **Corrección ortográfica:** sugerencias de consulta (*"¿Quizás quisiste decir...?"*) con `SpellCheckComponent`.
-- **Búsqueda facetada:** filtrado interactivo por categoría, formato y fuente con conteo de documentos.
+- **Búsqueda facetada y filtro por año:** filtrado interactivo por categoría, formato, fuente y año de publicación (por año exacto o rango validado `Desde`–`Hasta`).
 - **Snippets resaltados:** fragmentos relevantes con términos coincidentes destacados mediante *Unified Highlighter*.
 - **Importación de documentos:** carga, extracción de texto, indexación y descarga de archivos `.pdf` y `.docx`.
 - **Inspector de análisis de texto:** visualización del flujo de filtros aplicados por Solr sobre una consulta.
