@@ -2,11 +2,11 @@
 
 ## 1. Resumen de la aplicación
 
-**Netza-Search** es un sistema de búsqueda y recuperación de información en español diseñado para indexar y consultar un corpus documental estructurado y archivos locales.
+**Netza-Search** es un sistema de búsqueda y recuperación de información en español diseñado para rastrear, indexar y consultar páginas web y documentos locales.
 
 **Stack tecnológico:**
 - **Motor de búsqueda:** Apache Solr 9.7 (ejecutado en Docker) sobre Apache Lucene.
-- **Backend e indexación:** Python 3, FastAPI, Uvicorn, Requests, `pypdf` y `python-docx`.
+- **Backend y crawler:** Python 3, FastAPI, Uvicorn, Requests, BeautifulSoup4, `pypdf` y `python-docx`.
 - **Interfaz web:** HTML5, CSS3 y JavaScript (sin frameworks externos).
 
 ---
@@ -27,7 +27,7 @@
 
 ## 3. Funcionalidades
 
-- **Corpus documental en JSON:** colección estructurada en español con título, autor, año de publicación, categoría, formato, resumen y contenido completo (`corpus/corpus_academico.json`).
+- **Rastreo web (Crawling HTML):** recolección automática de páginas en español desde una URL semilla con control de profundidad, limpieza de etiquetas HTML y extracción dinámica de categorías y año de publicación.
 - **Preprocesamiento en español:** tokenización, conversión a minúsculas, normalización de acentos (`ASCIIFoldingFilter`), eliminación de *stopwords* y *stemming* (`SpanishLightStemFilter`).
 - **Expansión por sinonimia:** diccionario de sinónimos en español integrado mediante `SynonymGraphFilter`.
 - **Búsqueda booleana y por frases:** soporte para operadores `AND`, `OR`, `NOT`, agrupación con paréntesis y frases exactas con `eDisMax`.
@@ -60,13 +60,18 @@
    ```
 
 4. **Accesos locales:**
-   - Buscador web: `http://localhost:8000` (el corpus `corpus/corpus_academico.json` se indexa automáticamente al arrancar si el índice está vacío).
+   - Buscador web: `http://localhost:8000`
    - Panel de administración de Solr: `http://localhost:8983/solr/#/briw`
+
+5. **Rastrear e indexar páginas:**
+   - Desde la interfaz web, abre **Herramientas → Rastreo web (HTML)**, ingresa la URL semilla, el máximo de páginas y la profundidad, y haz clic en **Rastrear**.
+   - *(Opcional por consola)*: `python crawler/crawler.py --seed "https://es.wikipedia.org/wiki/Inteligencia_artificial" --max-pages 35 --max-depth 2`
 
 ---
 
 ## 5. Evidencias
 
+- [Crawling e indexación](#evidencia-crawling-e-indexación)
 - [Preprocesamiento y sinonimia en español](#evidencia-preprocesamiento-y-sinonimia-en-español)
 - [Búsqueda booleana](#evidencia-búsqueda-booleana)
 - [Relevancia ponderada](#evidencia-relevancia-ponderada)
@@ -75,6 +80,9 @@
 - [Importación de documentos PDF y DOCX](#evidencia-importación-de-documentos-pdf-y-docx)
 
 ---
+
+### Evidencia: Crawling e indexación
+![Crawling HTML e indexación en Solr](./data/evidence_images/crawling.png)
 
 ### Evidencia: Preprocesamiento y sinonimia en español
 Búsqueda de `algoritmo` mostrando coincidencias por normalización y expansión de sinónimos (`algoritmo`, `método`, `procedimientos`):

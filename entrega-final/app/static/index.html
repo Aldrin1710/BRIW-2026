@@ -146,6 +146,25 @@
       </div>
       <div class="modal-body tools-stack">
         <section class="tool-section">
+          <h3 class="section-label">Rastreo web (HTML)</h3>
+          <form id="crawler-form" class="tool-form">
+            <label>URL semilla
+              <input id="crawl-seed" type="url" value="https://es.wikipedia.org/wiki/Inteligencia_artificial" required />
+            </label>
+            <div class="field-pair">
+              <label>Máximo de páginas
+                <input id="crawl-max" type="number" min="1" max="100" value="20" />
+              </label>
+              <label>Profundidad
+                <input id="crawl-depth" type="number" min="0" max="3" value="1" />
+              </label>
+            </div>
+            <button class="btn-secondary" type="submit">Rastrear</button>
+          </form>
+          <div id="crawl-result" class="tool-output"></div>
+        </section>
+
+        <section class="tool-section">
           <h3 class="section-label">Importar documento (PDF / DOCX)</h3>
           <form id="upload-form" class="tool-form">
             <input id="upload-file" type="file" accept=".pdf,.docx" required />
@@ -166,6 +185,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=11"></script>
+  <script src="/static/app.js?v=9"></script>
 </body>
 </html>

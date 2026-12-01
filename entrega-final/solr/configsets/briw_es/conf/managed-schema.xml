@@ -8,7 +8,6 @@
 
   <!-- Campos principales de contenido (preprocesamiento en español y sinonimia) -->
   <field name="titulo" type="text_es" indexed="true" stored="true" termVectors="true" termPositions="true" termOffsets="true" />
-  <field name="autor" type="text_es" indexed="true" stored="true" />
   <field name="resumen" type="text_es" indexed="true" stored="true" termVectors="true" termPositions="true" termOffsets="true" />
   <field name="contenido" type="text_es" indexed="true" stored="true" termVectors="true" termPositions="true" termOffsets="true" />
 
