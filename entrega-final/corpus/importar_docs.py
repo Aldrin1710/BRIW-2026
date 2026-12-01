@@ -16,7 +16,7 @@ from urllib.parse import quote
 import docx
 from pypdf import PdfReader
 
-from crawler import SOLR_URL_DEFAULT, indexar_en_solr
+from cargar_corpus import SOLR_URL_DEFAULT, indexar_en_solr
 
 UPLOADS_DIR = Path(__file__).resolve().parent.parent / "data" / "uploads"
 
@@ -28,6 +28,7 @@ def _construir_doc(
     tipo: str,
     contenido_bytes: bytes | None = None,
     anio: int | None = None,
+    autor: str | None = None,
 ) -> dict[str, Any]:
     ahora = datetime.now(timezone.utc)
     resumen = texto[:400] if texto else titulo
@@ -44,11 +45,12 @@ def _construir_doc(
         "id": doc_id,
         "url": f"/api/archivos/{doc_id}/{quote(nombre_limpio)}",
         "titulo": titulo,
+        "autor": autor or "Documento local",
         "resumen": resumen,
         "contenido": texto[:20000],
         "dominio": "documentos.locales",
         "categoria": categoria,
-        "categorias": [categoria, f"Documento {tipo}"],
+        "categorias": [categoria],
         "tipo_documento": tipo,
         "idioma": "es",
         "anio": anio or ahora.year,
@@ -63,11 +65,14 @@ def extraer_pdf(contenido_bytes: bytes, nombre_archivo: str) -> dict[str, Any]:
     texto = re.sub(r"\s+", " ", " ".join(paginas)).strip()
     titulo = Path(nombre_archivo).stem.replace("_", " ").replace("-", " ").strip()
     anio = None
+    autor = None
     if lector.metadata:
         fecha = lector.metadata.creation_date or lector.metadata.modification_date
         if fecha:
             anio = fecha.year
-    return _construir_doc(nombre_archivo, titulo, texto, "PDF", contenido_bytes, anio=anio)
+        if lector.metadata.author:
+            autor = str(lector.metadata.author).strip()
+    return _construir_doc(nombre_archivo, titulo, texto, "PDF", contenido_bytes, anio=anio, autor=autor)
 
 
 def extraer_docx(contenido_bytes: bytes, nombre_archivo: str) -> dict[str, Any]:
@@ -77,7 +82,8 @@ def extraer_docx(contenido_bytes: bytes, nombre_archivo: str) -> dict[str, Any]:
     titulo = parrafos[0][:120] if parrafos else Path(nombre_archivo).stem
     fecha = documento.core_properties.created or documento.core_properties.modified
     anio = fecha.year if fecha else None
-    return _construir_doc(nombre_archivo, titulo, texto, "DOCX", contenido_bytes, anio=anio)
+    autor = (documento.core_properties.author or "").strip() or None
+    return _construir_doc(nombre_archivo, titulo, texto, "DOCX", contenido_bytes, anio=anio, autor=autor)
 
 
 def extraer_archivo(nombre_archivo: str, contenido_bytes: bytes) -> dict[str, Any]:

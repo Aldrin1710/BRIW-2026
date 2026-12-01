@@ -230,7 +230,7 @@ function renderResults(data) {
         ? `<a href="${escapeHtml(urlStr)}" target="_blank" rel="noopener">${escapeHtml(doc.titulo)}</a>`
         : escapeHtml(doc.titulo);
 
-      const metaParts = [doc.categoria || "General", doc.tipo_documento || "HTML", doc.anio]
+      const metaParts = [doc.autor, doc.categoria || "General", doc.tipo_documento || "Artículo", doc.anio]
         .filter(Boolean)
         .map(escapeHtml)
         .join(" · ");
@@ -452,32 +452,6 @@ $("sort-select").addEventListener("change", (e) => {
 $("btn-open-tools").addEventListener("click", () => $("modal-tools").classList.remove("hidden"));
 document.querySelectorAll("[data-close]").forEach((btn) => {
   btn.addEventListener("click", () => $(btn.dataset.close).classList.add("hidden"));
-});
-
-// Rastreador HTML
-$("crawler-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const out = $("crawl-result");
-  out.textContent = "Rastreando páginas…";
-  try {
-    const resp = await fetch("/api/crawler", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        seed_url: $("crawl-seed").value.trim(),
-        max_paginas: parseInt($("crawl-max").value, 10),
-        max_profundidad: parseInt($("crawl-depth").value, 10),
-      }),
-    });
-    const data = await resp.json();
-    out.textContent = resp.ok ? data.mensaje : (data.detail || "Error en el rastreo.");
-    if (resp.ok) {
-      await cargarEstado();
-      await ejecutarBusqueda(true);
-    }
-  } catch {
-    out.textContent = "Error de conexión.";
-  }
 });
 
 // Importación PDF/DOCX

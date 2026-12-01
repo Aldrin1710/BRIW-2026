@@ -3,6 +3,7 @@ Backend FastAPI
 """
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 import os
 import sys
 from pathlib import Path
@@ -12,30 +13,40 @@ import requests
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(BASE_DIR / "crawler"))
+sys.path.insert(0, str(BASE_DIR / "corpus"))
 
-from crawler import SEED_DEFAULT, SOLR_URL_DEFAULT, crawlear, indexar_en_solr  # noqa: E402
+from cargar_corpus import SOLR_URL_DEFAULT, cargar_corpus, indexar_en_solr  # noqa: E402
 from importar_docs import UPLOADS_DIR, extraer_archivo  # noqa: E402
 
 SOLR_URL = os.getenv("SOLR_URL", SOLR_URL_DEFAULT)
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    try:
+        resp = requests.get(
+            f"{SOLR_URL}/select",
+            params={"q": "*:*", "rows": 0, "wt": "json"},
+            timeout=5,
+        )
+        if resp.ok and resp.json().get("response", {}).get("numFound", 0) == 0:
+            cargar_corpus(solr_url=SOLR_URL, limpiar_antes=False)
+    except requests.RequestException:
+        pass
+    yield
+
+
 app = FastAPI(
     title="Netza-Search",
     description="Sistema de búsqueda y recuperación de información en español (Apache Solr).",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
-
-
-class CrawlerRequest(BaseModel):
-    seed_url: str = Field(default=SEED_DEFAULT)
-    max_paginas: int = Field(default=30, ge=1, le=200)
-    max_profundidad: int = Field(default=2, ge=0, le=3)
 
 
 def _solr_get(path: str, params: dict[str, Any] | list[tuple[str, Any]]) -> requests.Response:
@@ -141,7 +152,7 @@ def _build_search_params(
         ("lowercaseOperators", "false"),
         ("rows", r_rows),
         ("start", r_start),
-        ("fl", "id,titulo,url,resumen,categoria,tipo_documento,dominio,anio,profundidad,fecha_indexado,score"),
+        ("fl", "id,titulo,autor,url,resumen,categoria,tipo_documento,dominio,anio,fecha_indexado,score"),
         ("hl", "true"),
         ("hl.method", "unified"),
         ("hl.fl", "contenido,resumen"),
@@ -353,25 +364,6 @@ def analizar_texto(texto: str = Query(..., min_length=1)) -> dict[str, Any]:
         "texto": texto,
         "indexado": _simplificar(analisis.get("index", [])),
         "consulta_con_sinonimos": _simplificar(analisis.get("query", [])),
-    }
-
-
-@app.post("/api/crawler")
-def ejecutar_crawler(req: CrawlerRequest) -> dict[str, Any]:
-    """Ejecuta el crawler HTML desde la interfaz e indexa los documentos en Solr."""
-    docs = crawlear(
-        seed_url=req.seed_url,
-        max_paginas=req.max_paginas,
-        max_profundidad=req.max_profundidad,
-    )
-    if not docs:
-        raise HTTPException(status_code=400, detail="No se pudieron extraer documentos HTML desde la URL semilla.")
-    res = indexar_en_solr(docs, solr_url=SOLR_URL)
-    return {
-        "mensaje": f"Se rastrearon e indexaron {len(docs)} páginas HTML correctamente.",
-        "seed_url": req.seed_url,
-        "indexados": res["indexados"],
-        "muestra_titulos": [d["titulo"] for d in docs[:8]],
     }
 
 
