@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urljoin, urlparse
+from urllib.robotparser import RobotFileParser
 
 import requests
 from bs4 import BeautifulSoup
@@ -277,6 +278,21 @@ def extraer_documento(url: str, html: str, profundidad: int) -> tuple[dict[str, 
     return doc, enlaces
 
 
+def cargar_robots_txt(sesion: requests.Session, seed_url: str) -> RobotFileParser | None:
+    parsed = urlparse(seed_url)
+    robots_url = f"{parsed.scheme}://{parsed.netloc}/robots.txt"
+    rp = RobotFileParser()
+    rp.set_url(robots_url)
+    try:
+        resp = sesion.get(robots_url, timeout=6)
+        if resp.status_code == 200:
+            rp.parse(resp.text.splitlines())
+            return rp
+    except requests.RequestException:
+        pass
+    return None
+
+
 def crawlear(
     seed_url: str = SEED_DEFAULT,
     max_paginas: int = 40,
@@ -294,12 +310,16 @@ def crawlear(
         "User-Agent": USER_AGENT,
         "Accept-Language": "es-MX,es;q=0.9",
     })
+    robots = cargar_robots_txt(sesion, seed_url)
 
     while cola and len(documentos) < max_paginas:
         url, prof = cola.popleft()
         if url in visitadas or prof > max_profundidad:
             continue
         visitadas.add(url)
+
+        if robots is not None and not robots.can_fetch(USER_AGENT, url):
+            continue
 
         try:
             resp = sesion.get(url, timeout=12)
